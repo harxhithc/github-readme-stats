@@ -313,13 +313,12 @@ export const generateSVG = (stats: any, languages: LanguageStat[], avatarBase64:
       <!-- 2. Core Stats Grid (Bottom Left or Middle) -->
       <g transform="translate(${overviewPos.x}, ${overviewPos.y})">
         <rect width="${PROFILE_CARD_WIDTH}" height="180" rx="8" fill="${THEME.cardBg}" stroke="#333" stroke-width="1" />
-        <text x="20" y="35" class="section-title" fill="${THEME.textMuted}">Overview</text>
 
-        <!-- 2x2 Grid -->
-        ${createStatItem('Stars', stats.viewer.repositories.nodes.reduce((a: any, b: any) => a + b.stargazerCount, 0), 20, 70, 'star')}
-        ${createStatItem('Commits', stats.viewer.contributionsCollection.totalCommitContributions, 190, 70, 'commit')}
-        ${createStatItem('Repos', stats.viewer.repositories.totalCount, 20, 130, 'repo')}
-        ${createStatItem('Followers', stats.viewer.followers.totalCount, 190, 130, 'followers')}
+        <!-- 2x2 Grid (evenly spaced & padded) -->
+        ${createStatItem('Stars', stats.viewer.repositories.nodes.reduce((a: any, b: any) => a + b.stargazerCount, 0), isMobile ? 25 : 45, 36, 'star')}
+        ${createStatItem('Commits', stats.viewer.contributionsCollection.totalCommitContributions, isMobile ? 175 : 215, 36, 'commit')}
+        ${createStatItem('Repos', stats.viewer.repositories.totalCount, isMobile ? 25 : 45, 108, 'repo')}
+        ${createStatItem('Followers', stats.viewer.followers.totalCount, isMobile ? 175 : 215, 108, 'followers')}
       </g>
       
       <!-- 3. Languages Card (Right or Bottom) -->
