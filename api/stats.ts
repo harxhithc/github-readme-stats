@@ -143,9 +143,9 @@ const calculateLanguages = (repos: RepositoryNode[]): LanguageStat[] => {
   const sorted = Array.from(langMap.entries())
     .map(([name, data]) => ({ name, ...data }))
     .sort((a, b) => b.size - a.size);
-    // Removed slice to show all languages
 
   const totalSize = sorted.reduce((acc, lang) => acc + lang.size, 0);
+  const topLanguages = sorted.slice(0, 12);
 
   // Extended vibrant palette for distinct language colors
   const fallbackColors = [
@@ -154,7 +154,7 @@ const calculateLanguages = (repos: RepositoryNode[]): LanguageStat[] => {
     '#7FFF00', '#9932CC', '#FF8C00', '#00BFFF', '#BA55D3', '#FF0000', '#32CD32', '#9400D3', '#00FF7F', '#40E0D0'
   ];
 
-  return sorted.map((lang, index) => ({
+  return topLanguages.map((lang, index) => ({
     ...lang,
     color: lang.color || fallbackColors[index % fallbackColors.length],
     percentage: parseFloat(((lang.size / totalSize) * 100).toFixed(1)),
@@ -191,6 +191,7 @@ export const generateSVG = (stats: any, languages: LanguageStat[], avatarBase64:
   let width, height;
   let profilePos, overviewPos, langPos;
   let langCardHeight; // Height of the language card specifically
+  let overviewCardHeight = OVERVIEW_CARD_HEIGHT;
 
   if (isMobile) {
     // Stacked Layout
@@ -207,12 +208,14 @@ export const generateSVG = (stats: any, languages: LanguageStat[], avatarBase64:
     // Wide Layout (Default)
     width = (PADDING * 2) + GAP + (PROFILE_CARD_WIDTH * 2);
     langCardHeight = desktopRightCardHeight;
-    height = Math.max(leftColumnHeight, langCardHeight) + (PADDING * 2);
+    overviewCardHeight = langCardHeight - PROFILE_CARD_HEIGHT - GAP;
+    height = langCardHeight + (PADDING * 2);
 
     profilePos = { x: PADDING, y: PADDING };
     overviewPos = { x: PADDING, y: PADDING + PROFILE_CARD_HEIGHT + GAP };
     langPos = { x: PADDING + PROFILE_CARD_WIDTH + GAP, y: PADDING }; 
   }
+  const overviewExtraY = Math.round((overviewCardHeight - OVERVIEW_CARD_HEIGHT) / 2);
   
   // Icons made with gradients
   const icons = {
@@ -312,14 +315,14 @@ export const generateSVG = (stats: any, languages: LanguageStat[], avatarBase64:
       
       <!-- 2. Core Stats Grid (Bottom Left or Middle) -->
       <g transform="translate(${overviewPos.x}, ${overviewPos.y})">
-        <rect width="${PROFILE_CARD_WIDTH}" height="180" rx="8" fill="${THEME.cardBg}" stroke="#333" stroke-width="1" />
+        <rect width="${PROFILE_CARD_WIDTH}" height="${overviewCardHeight}" rx="8" fill="${THEME.cardBg}" stroke="#333" stroke-width="1" />
         <text x="20" y="35" class="section-title" fill="${THEME.textMuted}">Overview</text>
 
         <!-- 2x2 Grid -->
-        ${createStatItem('Stars', stats.viewer.repositories.nodes.reduce((a: any, b: any) => a + b.stargazerCount, 0), 20, 70, 'star')}
-        ${createStatItem('Commits', stats.viewer.contributionsCollection.totalCommitContributions, 190, 70, 'commit')}
-        ${createStatItem('Repos', stats.viewer.repositories.totalCount, 20, 130, 'repo')}
-        ${createStatItem('Followers', stats.viewer.followers.totalCount, 190, 130, 'followers')}
+        ${createStatItem('Stars', stats.viewer.repositories.nodes.reduce((a: any, b: any) => a + b.stargazerCount, 0), 20, 70 + overviewExtraY, 'star')}
+        ${createStatItem('Commits', stats.viewer.contributionsCollection.totalCommitContributions, 190, 70 + overviewExtraY, 'commit')}
+        ${createStatItem('Repos', stats.viewer.repositories.totalCount, 20, 130 + overviewExtraY, 'repo')}
+        ${createStatItem('Followers', stats.viewer.followers.totalCount, 190, 130 + overviewExtraY, 'followers')}
       </g>
       
       <!-- 3. Languages Card (Right or Bottom) -->
