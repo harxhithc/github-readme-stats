@@ -171,17 +171,18 @@ export const generateSVG = (stats: any, languages: LanguageStat[], avatarBase64:
   // Dimensions
   const PROFILE_CARD_WIDTH = isMobile ? 320 : 380;
   const PROFILE_CARD_HEIGHT = 100;
-  const OVERVIEW_CARD_HEIGHT = 180;
+  const OVERVIEW_CARD_HEIGHT = 135;
   const BORDER_WIDTH = 1; // Stroke width
   
   // Calculate height for Language Card
-  const LEGEND_ROW_HEIGHT = 30;
-  const LEGEND_START_Y = 100;
-  const CARD_PADDING_BOTTOM = 20;
+  const LEGEND_ROW_HEIGHT = 29;
+  const LEGEND_START_Y = 96;
+  const LEGEND_ITEM_HEIGHT = 12;
+  const CARD_PADDING_BOTTOM = 26;
   // Mobile: 1 col, Desktop: 2 cols
   const cols = isMobile ? 1 : 2; 
   const legendRows = Math.ceil(languages.length / cols);
-  const requiredRightCardHeight = LEGEND_START_Y + (legendRows * LEGEND_ROW_HEIGHT) + CARD_PADDING_BOTTOM;
+  const requiredRightCardHeight = LEGEND_START_Y + ((legendRows - 1) * LEGEND_ROW_HEIGHT) + LEGEND_ITEM_HEIGHT + CARD_PADDING_BOTTOM;
   
   // Desktop specific calcs
   const leftColumnHeight = PROFILE_CARD_HEIGHT + GAP + OVERVIEW_CARD_HEIGHT;
@@ -312,13 +313,13 @@ export const generateSVG = (stats: any, languages: LanguageStat[], avatarBase64:
       
       <!-- 2. Core Stats Grid (Bottom Left or Middle) -->
       <g transform="translate(${overviewPos.x}, ${overviewPos.y})">
-        <rect width="${PROFILE_CARD_WIDTH}" height="180" rx="8" fill="${THEME.cardBg}" stroke="#333" stroke-width="1" />
+        <rect width="${PROFILE_CARD_WIDTH}" height="${OVERVIEW_CARD_HEIGHT}" rx="8" fill="${THEME.cardBg}" stroke="#333" stroke-width="1" />
 
         <!-- 2x2 Grid (evenly spaced & padded) -->
-        ${createStatItem('Stars', stats.viewer.repositories.nodes.reduce((a: any, b: any) => a + b.stargazerCount, 0), isMobile ? 25 : 45, 36, 'star')}
-        ${createStatItem('Commits', stats.viewer.contributionsCollection.totalCommitContributions, isMobile ? 175 : 215, 36, 'commit')}
-        ${createStatItem('Repos', stats.viewer.repositories.totalCount, isMobile ? 25 : 45, 108, 'repo')}
-        ${createStatItem('Followers', stats.viewer.followers.totalCount, isMobile ? 175 : 215, 108, 'followers')}
+        ${createStatItem('Stars', stats.viewer.repositories.nodes.reduce((a: any, b: any) => a + b.stargazerCount, 0), isMobile ? 25 : 45, 20, 'star')}
+        ${createStatItem('Commits', stats.viewer.contributionsCollection.totalCommitContributions, isMobile ? 175 : 215, 20, 'commit')}
+        ${createStatItem('Repos', stats.viewer.repositories.totalCount, isMobile ? 25 : 45, 79, 'repo')}
+        ${createStatItem('Followers', stats.viewer.followers.totalCount, isMobile ? 175 : 215, 79, 'followers')}
       </g>
       
       <!-- 3. Languages Card (Right or Bottom) -->
@@ -328,12 +329,12 @@ export const generateSVG = (stats: any, languages: LanguageStat[], avatarBase64:
          <text x="20" y="35" class="section-title">Top Languages</text>
 
          <!-- Bar -->
-         <g transform="translate(20, 60)" clip-path="url(#bar-inner)">
+         <g transform="translate(20, 58)" clip-path="url(#bar-inner)">
             ${createSegmentedBar(languages, PROFILE_CARD_WIDTH - 40, 0)}
          </g>
          
          <!-- Legend -->
-         <g transform="translate(20, 100)">
+         <g transform="translate(20, ${LEGEND_START_Y})">
             ${createLegend(languages, 0, 0)}
          </g>
       </g>
